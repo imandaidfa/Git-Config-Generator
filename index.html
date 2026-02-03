@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git Config Quick-Set</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #fdfaf7;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid #eaddd0;
+        }
+        /* Pastel Brown Theme for Command Area */
+        .pastel-brown-box {
+            background-color: #f4ece4;
+            border: 2px solid #eaddd0;
+            color: #7d6e63;
+        }
+        .copy-feedback {
+            display: none;
+            animation: fadeInOut 2s ease-in-out;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(10px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-xl w-full glass-card rounded-3xl shadow-xl p-10">
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-[#5d544d]">Git Config Generator</h1>
+            <p class="text-[#8c7e74] mt-2">Buat perintah konfigurasi identitas Git global Anda dengan mudah.</p>
+        </div>
+
+        <div class="space-y-6">
+            <!-- Input Group: Name -->
+            <div>
+                <label for="username" class="block text-sm font-semibold text-[#7d6e63] mb-2">Nama Lengkap</label>
+                <input type="text" id="username" placeholder="Contoh: John Doe" 
+                    class="w-full px-4 py-3 rounded-xl border border-[#eaddd0] focus:ring-2 focus:ring-[#d4c3b3] focus:border-transparent transition duration-200 outline-none bg-white">
+            </div>
+
+            <!-- Input Group: Email -->
+            <div>
+                <label for="email" class="block text-sm font-semibold text-[#7d6e63] mb-2">Alamat Email</label>
+                <input type="email" id="email" placeholder="Contoh: john@example.com" 
+                    class="w-full px-4 py-3 rounded-xl border border-[#eaddd0] focus:ring-2 focus:ring-[#d4c3b3] focus:border-transparent transition duration-200 outline-none bg-white">
+            </div>
+
+            <!-- Result Area (Updated to Pastel Brown UI) -->
+            <div class="mt-10">
+                <label class="block text-sm font-semibold text-[#7d6e63] mb-3 text-center">Salin Perintah di Bawah Ini:</label>
+                <div class="relative">
+                    <div id="commandOutput" class="pastel-brown-box w-full p-5 rounded-2xl font-mono text-sm break-all leading-relaxed min-h-[90px] flex items-center pr-16 shadow-inner">
+                        git config --global user.name "Your Name" && git config --global user.email "you@example.com" && git config --list
+                    </div>
+                    
+                    <button id="copyBtn" class="absolute right-3 top-1/2 -translate-y-1/2 bg-[#7d6e63] hover:bg-[#5d544d] text-white p-3 rounded-xl transition-all shadow-md active:scale-95 group">
+                        <svg id="copyIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Toast Notification -->
+            <div id="toast" class="copy-feedback fixed bottom-8 left-1/2 -translate-x-1/2 bg-[#5d544d] text-white px-8 py-3 rounded-full shadow-2xl text-sm font-medium">
+                Perintah berhasil disalin! ☕
+            </div>
+        </div>
+
+        <footer class="mt-10 text-center text-xs text-[#b0a49a]">
+            Perintah ini akan mengatur identitas Git secara global di sistem Anda.
+        </footer>
+    </div>
+
+    <script>
+        const usernameInput = document.getElementById('username');
+        const emailInput = document.getElementById('email');
+        const commandOutput = document.getElementById('commandOutput');
+        const copyBtn = document.getElementById('copyBtn');
+        const toast = document.getElementById('toast');
+
+        function updateCommand() {
+            const name = usernameInput.value.trim() || 'Your Name';
+            const email = emailInput.value.trim() || 'you@example.com';
+            
+            const fullCommand = `git config --global user.name "${name}" && git config --global user.email "${email}" && git config --list`;
+            
+            commandOutput.textContent = fullCommand;
+        }
+
+        function copyToClipboard() {
+            const textToCopy = commandOutput.textContent;
+            
+            const textArea = document.createElement("textarea");
+            textArea.value = textToCopy;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('Gagal menyalin', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast() {
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2000);
+        }
+
+        usernameInput.addEventListener('input', updateCommand);
+        emailInput.addEventListener('input', updateCommand);
+        copyBtn.addEventListener('click', copyToClipboard);
+
+        updateCommand();
+    </script>
+</body>
+</html>
